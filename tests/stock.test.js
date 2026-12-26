@@ -11,7 +11,7 @@ describe('Inventory API Tests', () => {
             .send({ quantity: 100, sold: 30 });
 
         expect(response.status).toBe(200);
-        expect(response.body.remainingStock).toBe(80);
+        expect(response.body.remainingStock).toBe(70);
     });
 
     // Invalid stock calculation
