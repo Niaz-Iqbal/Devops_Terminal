@@ -1,11 +1,16 @@
-
 const express = require('express');
+const client = require('prom-client');
 
 const app = express();
 
 app.use(express.json());
 
-// GET /health
+// Prometheus Metrics
+const register = new client.Registry();
+
+client.collectDefaultMetrics({ register });
+
+// Health Check
 app.get('/health', (req, res) => {
     res.json({
         status: 'running',
@@ -13,7 +18,7 @@ app.get('/health', (req, res) => {
     });
 });
 
-// POST /stock
+// Stock API
 app.post('/stock', (req, res) => {
     const { quantity, sold } = req.body;
 
@@ -34,6 +39,12 @@ app.post('/stock', (req, res) => {
         sold,
         remainingStock: quantity - sold
     });
+});
+
+// Prometheus Metrics Endpoint
+app.get('/metrics', async (req, res) => {
+    res.set('Content-Type', register.contentType);
+    res.end(await register.metrics());
 });
 
 module.exports = app;
